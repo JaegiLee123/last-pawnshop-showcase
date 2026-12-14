@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고지도 (보물지도) 실물 디테일 개선 비교 쇼케이스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mat:#0f6964;--mat2:#0b5551;--wood:#5e3518;--paper:#fff6e3;--paper2:#f6e7c8;--ink:#2b1a12;--gold:#f4b73c;--red:#c93b2b;--green:#257a47;--blue:#2f639a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font-family:'Noto Sans KR',sans-serif;word-break:keep-all;background:var(--mat);color:var(--paper);line-height:1.58;-webkit-text-size-adjust:100%;overflow-x:clip}
+header{background:var(--wood);padding:28px 20px 24px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.in{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1.18;text-wrap:balance}
+header p{margin-top:10px;font-size:16px;max-width:820px;color:#f3dfc0}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:2px}
+nav.scroll a{flex:none;color:var(--paper);text-decoration:none;font-size:14px;font-weight:700;background:rgba(255,255,255,.13);padding:7px 13px;border-radius:999px}
+nav.scroll a:hover{background:rgba(255,255,255,.22)}
+main{padding:24px 20px 70px}
+h2{font-size:clamp(21px,3.2vw,29px);font-weight:900;margin:46px 0 8px;text-wrap:balance;scroll-margin-top:16px}
+.sub{font-size:15px;color:#d6eeea;max-width:840px}
+.top{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}
+.ver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tab{all:unset;cursor:pointer;text-align:center;padding:11px 8px;border-radius:12px;font-weight:900;font-size:15px;background:rgba(255,255,255,.13);color:var(--paper)}
+.tab[aria-selected=true]{background:var(--gold);color:var(--ink)}
+.phone{background:#2b1a12;border-radius:22px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.phone iframe{display:block;width:100%;aspect-ratio:390/844;border:0;border-radius:14px;background:#2b1a12}
+.rolls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.roll{all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(0,0,0,.24);color:var(--paper)}
+.roll[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.btn{all:unset;cursor:pointer;flex:1;text-align:center;padding:11px 8px;border-radius:12px;font-weight:700;font-size:15px;background:var(--paper);color:var(--ink)}
+.btn.sec{background:rgba(255,255,255,.15);color:var(--paper)}
+.tab:focus-visible,.btn:focus-visible,.roll:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{font-size:14px;color:#f3dfc0;min-height:22px;text-align:center;margin-top:8px}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.card h3{font-size:22px;font-weight:900;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:13px;font-weight:700;border-radius:8px;padding:2px 9px;color:#fff;background:var(--blue)}
+.chip.pass{background:var(--green)}
+.who{font-size:15px;color:#6b4a2a;margin-top:6px}
+.odds{display:flex;height:30px;border-radius:10px;overflow:hidden;margin-top:14px;font-size:13px;font-weight:700}
+.odds span{display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff;padding:0 6px}
+.beats{list-style:none;padding:0;display:grid;gap:7px;margin-top:14px;counter-reset:b}
+.beats li{background:var(--paper2);border-radius:12px;padding:9px 12px 9px 42px;position:relative;font-size:14px}
+.beats li::before{counter-increment:b;content:counter(b);position:absolute;left:10px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;font-size:13px;text-align:center;line-height:22px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.fact{background:rgba(0,0,0,.2);border-radius:14px;padding:12px 14px}
+.fact .n{font-size:24px;font-weight:900;line-height:1.15;color:var(--gold)}
+.fact .d{font-size:13px;color:#e4f2ef;margin-top:2px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(43,26,18,.12);vertical-align:top}
+th{background:var(--paper2);font-weight:900}
+td.ok{color:var(--green);font-weight:700}
+td.bad{color:var(--red)}
+.row{background:var(--paper);color:var(--ink);border-radius:18px;margin-top:18px;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.row h3{font-size:19px;font-weight:900;padding:16px 18px 2px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:12px 18px 6px}
+.pics figure{margin:0}
+.pics img{width:100%;display:block;border-radius:10px;background:var(--mat2);border:2px solid rgba(43,26,18,.12)}
+.pics .o img{border-color:rgba(201,59,43,.45)}
+.pics .n img{border-color:rgba(37,122,71,.55)}
+.pics figcaption{font-size:13px;font-weight:700;margin-top:5px;line-height:1.35}
+.pics .o figcaption{color:var(--red)}
+.pics .n figcaption{color:var(--green)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:10px 18px 18px;font-size:14px;border-top:1px solid rgba(43,26,18,.08);margin-top:8px}
+.cmp .h{font-size:12px;font-weight:900;display:block;margin-bottom:3px}
+.cmp .w .h{color:var(--red)}
+.cmp .n .h{color:var(--green)}
+.cmp .n{font-weight:700}
+.artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-top:14px}
+.artcard{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.artcard img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;background:var(--mat2)}
+.artcard b{font-size:15px;font-weight:900;margin-top:2px}
+.artcard code{font-size:12px;background:var(--paper2);padding:2px 6px;border-radius:6px;align-self:flex-start;color:#6b4a2a;font-family:'Noto Sans KR',sans-serif;font-weight:700}
+.artcard span{font-size:13px;color:#4a3524}
+.note{background:rgba(0,0,0,.18);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;color:#e8f4f1}
+.note b{color:var(--gold)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>고지도 (보물지도) 실물 디테일 개선 비교 쇼케이스</h1>
+  <p>라스트 파운샵 100종 아이템 품질 고도화 첫 번째 작업입니다. 실제 두루마리, 마끈, 무선 라이트 패드, 수제 한지 투과, 촛불 열반응 레몬 잉크의 물리 법칙을 기준으로 어색한 부분 9가지를 찾아 전용 리소스 10종을 새로 제작하고 수정 전후 실제 빌드를 직접 비교할 수 있게 정리했습니다.</p>
+  <nav class="scroll" aria-label="섹션">
+    <a href="#play">직접 비교 플레이</a>
+    <a href="#summary">변경 요약표</a>
+    <a href="#cmp">장면별 전후 비교 (9개 항목)</a>
+    <a href="#art">신규 제작 리소스 (10종)</a>
+    <a href="#test">게이트 및 실입력 검증</a>
+  </nav>
+</div></header>
+
+<main><div class="in">
+  <section class="top" id="play">
+    <div>
+      <div class="ver" role="tablist" aria-label="버전 선택">
+        <button class="tab" role="tab" id="tab-after" aria-selected="true">수정 후 (최신)</button>
+        <button class="tab" role="tab" id="tab-before" aria-selected="false">수정 전 (기존)</button>
+      </div>
+      <div class="phone"><iframe id="frame" title="고지도 실행 화면" src="play_after.html#ink_map:treasure"></iframe></div>
+      <div class="rolls" id="rolls" aria-label="결과 선택">
+        <button class="roll" data-roll="treasure" aria-pressed="true">보물 표시 10% (×6)</button>
+        <button class="roll" data-roll="route" aria-pressed="false">비밀 항로 30% (×2.5)</button>
+        <button class="roll" data-roll="note" aria-pressed="false">사랑 고백 60% (×1.2)</button>
+        <button class="roll" data-roll="random" aria-pressed="false">확률대로</button>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="again">이 결과로 다시</button>
+        <button class="btn sec" id="auto">자동 시연</button>
+      </div>
+      <div class="msg" id="labm">불러오는 중입니다. 위 탭으로 수정 전후 빌드를 바로 전환해 체험할 수 있습니다.</div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>고지도 (Old Sea Chart) <span class="chip">보물 확률 10%</span> <span class="chip pass">게이트 M01~M26 전체 통과</span></h3>
+        <div class="who">파는 손님: 월터 선장 (매입가 ₵300) / 사는 손님: 하워드 교수 (판매가 ₵470 ~ ₵2,340)</div>
+        <div class="odds" aria-label="결과 확률">
+          <span style="width:10%;background:#c98a12">보물 10%</span>
+          <span style="width:30%;background:#2f639a">비밀 항로 30%</span>
+          <span style="width:60%;background:#7c5a44">사랑 고백 60%</span>
+        </div>
+        <ol class="beats">
+          <li><b>끈을 풀고 아래로 쭉 펼치기 (매입)</b> 매트 안착, 곧은 원통 전환, 풀린 S자 노끈 좌측 퇴장, 3D 접지 그림자</li>
+          <li><b>라이트 패드를 종이 밑에 밀어 넣기 (매입)</b> 무선 본체 OFF 등장, 매트 위 점등, 우측 베젤 노출, 수제 한지 조타륜 워터마크 투과</li>
+          <li><b>촛불을 대고 이리저리 쬐기 (판매)</b> 중앙 슬롯 대칭 대기, 황동 고리 정중앙 파지, 부유 그림자, 속도 반응 불꽃, 세피아 레몬 잉크 발현</li>
+          <li><b>뱃길 따라가기 / 그림 따라 그리기 (판매)</b> 잉크 아래 황금 백라이트, 손그림 점선 전용 농도 심화, X / 비밀 항구 / 깃펜 하트 클라이맥스</li>
+        </ol>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="n">9개</div><div class="d">실물 물리 어색함 수정</div></div>
+        <div class="fact"><div class="n">10종</div><div class="d">신규 전용 리소스 제작</div></div>
+        <div class="fact"><div class="n">0.0 px</div><div class="d">패드 및 투과 정합 오차</div></div>
+        <div class="fact"><div class="n">14 / 5</div><div class="d">전용 아트 수 (기준 충족)</div></div>
+      </div>
+      <div class="note">
+        <b>바로 비교하는 법</b> 왼쪽 위 <b>수정 후 (최신)</b>와 <b>수정 전 (기존)</b> 버튼을 누르면 같은 결과(보물, 비밀 항로, 사랑 고백)를 실제 게임 빌드로 바로 비교 체험할 수 있습니다. <b>자동 시연</b>을 누르면 손을 대지 않아도 전체 흐름을 감상할 수 있습니다.
+      </div>
+    </div>
+  </section>
+
+  <h2 id="summary">어색한 부분 발견 및 수정 요약</h2>
+  <p class="sub">실제 사물의 물리 동작과 재질 관찰을 기준으로 수정 전 빌드(hb23)와 수정 후 빌드(hb_im5)의 핵심 변경점을 한눈에 정리했습니다.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th style="width:18%">항목</th><th style="width:41%">수정 전 (기존)</th><th style="width:41%">수정 후 (최신)</th></tr></thead>
+      <tbody><tr><td><b>두루마리 등장과 원통</b></td><td class="bad">상단 카드에 닿는 공중 팝인, 끈을 풀어도 눌린 모래시계 원통 유지, 종이 그림자 없음</td><td class="ok">매트 접지 그림자 위 자연 안착, 풀리면 곧은 원통으로 전환, 지름 감소와 3D 접지 그림자</td></tr>
+<tr><td><b>묶음 끈 퇴장</b></td><td class="bad">묶인 리본 형태 그대로 지도 중앙 나침반 위를 가로질러 부유</td><td class="ok">풀린 S자 노끈으로 변형, 화면 좌측 안쪽 여백으로 퇴장(잘림 0px)</td></tr>
+<tr><td><b>라이트 패드 본체와 전원</b></td><td class="bad">선반에서 이미 백색 점등, 공중에 잘린 전선 꼬리 노출, 이전 배너 겹침</td><td class="ok">무선 본체 OFF로 등장해 매트 위에서 딸깍 ON 점등, 주황 LED 스파클, 배너 즉시 정리</td></tr>
+<tr><td><b>종이 백라이트 투과</b></td><td class="bad">패드가 종이 뒤에 완전히 숨어 사라짐, 흐릿한 노란빛 워터마크</td><td class="ok">우측 베젤과 주황 LED가 종이 너머로 노출, 수제지 섬유질과 밝은 크림 화이트 조타륜 워터마크</td></tr>
+<tr><td><b>양초 대기, 파지, 불꽃</b></td><td class="bad">잠금 배지 위로 편향 대기, 손잡이 15px 빗나감, 그림자 없음, 굳은 불꽃</td><td class="ok">중앙 슬롯 위 대칭 대기, 황동 고리 정중앙 파지, 부유 그림자, 이동 반대 방향 기울임 불꽃</td></tr>
+<tr><td><b>레몬즙 잉크 질감과 지형</b></td><td class="bad">네온 주황 후광 번짐, 산맥 직선 관통, 말린 우하단 모서리 위 X</td><td class="ok">순수 구운 세피아 추출(후광 0), 실제 해로 우회, 평평한 남동 계곡의 또렷한 X</td></tr>
+<tr><td><b>따라 그리기와 클라이맥스</b></td><td class="bad">지나간 구간이 뭉개지고 덧칠 광원이 X 대비를 떨어뜨림</td><td class="ok">잉크 아래 황금 백라이트와 잉크 픽셀 전용 농도 심화로 손그림 점선과 X 선명도 100% 유지</td></tr>
+<tr><td><b>비밀 항로 및 사랑 고백</b></td><td class="bad">비밀 항로는 보물선 잘라쓰기(산속 중단), 하트는 괴물 꼬리 침범</td><td class="ok">북쪽 해협 전용 항구 해로(8방별, 범선), 열린 바다 위 섬세한 깃펜 화살 하트</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2 id="cmp">장면별 전후 비교 (실제 빌드 캡처)</h2>
+  <p class="sub">모든 비교 이미지는 실제 게임 빌드(수정 전 hb23, 수정 후 hb_im5)에서 직접 캡처한 프레임과 2배 이상 확대 크롭입니다. 빨간 테두리가 수정 전, 초록 테두리가 수정 후입니다.</p>
+  
+  <article class="row" id="row-scroll">
+    <h3>1. 두루마리 등장과 풀린 직후 원통 형태</h3>
+    <div class="pics"><figure class="o"><img src="img/r1_bef_drop.jpg" alt="이전: 상단 카드에 닿아 공중 팝인" loading="lazy"><figcaption>이전: 상단 카드에 닿아 공중 팝인</figcaption></figure>
+<figure class="o"><img src="img/r1_bef_roll.jpg" alt="이전: 끈 풀림 후에도 잘록한 말림 유지" loading="lazy"><figcaption>이전: 끈 풀림 후에도 잘록한 말림 유지</figcaption></figure>
+<figure class="n"><img src="img/r1_aft_drop.jpg" alt="수정 후: 매트 위 그림자에서 자연 안착" loading="lazy"><figcaption>수정 후: 매트 위 그림자에서 자연 안착</figcaption></figure>
+<figure class="n"><img src="img/r1_aft_roll.jpg" alt="수정 후: 곧게 펴진 원통과 3D 접지 그림자" loading="lazy"><figcaption>수정 후: 곧게 펴진 원통과 3D 접지 그림자</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>두루마리가 상단 정보 카드 바로 아래에서 공중 팝인하듯 나타났고, 끈을 푼 뒤에도 가운데가 눌린 모래시계 원통 그대로 내려가며 펼쳐진 지도 위에 그림자를 드리우지 않았습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>매트 접지 그림자 위에서 부드럽게 안착합니다. 끈이 풀리는 순간 탄성으로 곧게 펴진 새 원통 리소스(x_im5_roll_flat)로 전환되고, 풀릴수록 말림 지름이 줄어들며 새로 드러난 양피지 위로 입체 접지 그림자를 드리웁니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-twine">
+    <h3>2. 묶음 끈 풀림과 퇴장 동선</h3>
+    <div class="pics"><figure class="o"><img src="img/r2_bef_twine.jpg" alt="이전: 묶인 모양 그대로 지도 한가운데 부유" loading="lazy"><figcaption>이전: 묶인 모양 그대로 지도 한가운데 부유</figcaption></figure>
+<figure class="n"><img src="img/r2_aft_twine1.jpg" alt="수정 후: 풀린 S자 노끈이 좌측 여백으로 이동" loading="lazy"><figcaption>수정 후: 풀린 S자 노끈이 좌측 여백으로 이동</figcaption></figure>
+<figure class="n"><img src="img/r2_aft_twine2.jpg" alt="수정 후: 화면 좌측 잘림 없이 손님 쪽 퇴장" loading="lazy"><figcaption>수정 후: 화면 좌측 잘림 없이 손님 쪽 퇴장</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>풀린 끈이 리본 매듭 형태를 유지한 채 펼쳐진 지도의 나침반과 섬 한가운데를 가로질러 날아갔습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>힘이 빠진 S자 노끈 리소스(x_im5_twine_tail)로 자연스럽게 풀려나며, 지도 본문을 가리지 않고 화면 안쪽 좌측 여백을 따라 손님 쪽으로 정리됩니다. 좌측 경계 잘림도 0px로 검증했습니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-pad_power">
+    <h3>3. 라이트 패드 전원 상태와 무선 본체</h3>
+    <div class="pics"><figure class="o"><img src="img/r3_bef_rack.jpg" alt="이전: 선반 위에서 이미 하얗게 점등" loading="lazy"><figcaption>이전: 선반 위에서 이미 하얗게 점등</figcaption></figure>
+<figure class="o"><img src="img/r3_bef_wire.jpg" alt="이전: 공중에 뚝 끊긴 전선 꼬리 노출" loading="lazy"><figcaption>이전: 공중에 뚝 끊긴 전선 꼬리 노출</figcaption></figure>
+<figure class="n"><img src="img/r3_aft_off.jpg" alt="수정 후: 무선 패드 OFF 상태로 선반 이탈" loading="lazy"><figcaption>수정 후: 무선 패드 OFF 상태로 선반 이탈</figcaption></figure>
+<figure class="n"><img src="img/r3_aft_on.jpg" alt="수정 후: 매트에서 딸깍 점등과 주황 LED" loading="lazy"><figcaption>수정 후: 매트에서 딸깍 점등과 주황 LED</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>라이트 패드가 도구 선반에 꽂혀 있을 때부터 이미 백색으로 켜져 있었고, 오른쪽 베젤에 콘센트 없이 허공에서 잘린 전선 꼬리가 매달려 있었습니다. 이전 단계 알림 배너도 겹쳐 남아 있었습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>무선 충전식 본체의 꺼짐(x_im5_pad_off)과 켜짐(x_im5_pad_on) 두 상태를 0.0px 정합으로 새로 제작했습니다. 선반에서 꺼진 채 나와 매트 위에서 딸깍 켜지며 주황 LED와 은은한 매트 반사광이 켜지고, 이전 배너는 즉시 정리됩니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-backlight">
+    <h3>4. 종이 뒤 백라이트 투과와 배면 배치</h3>
+    <div class="pics"><figure class="o"><img src="img/r4_bef_lit.jpg" alt="이전: 패드가 완전히 숨고 노란빛만 과포화" loading="lazy"><figcaption>이전: 패드가 완전히 숨고 노란빛만 과포화</figcaption></figure>
+<figure class="n"><img src="img/r4_aft_lit.jpg" alt="수정 후: 우측 베젤 노출과 밝은 수제지 워터마크" loading="lazy"><figcaption>수정 후: 우측 베젤 노출과 밝은 수제지 워터마크</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>패드를 종이 아래로 밀어 넣으면 패드 본체가 지도 뒤에 100% 가려져 도구 존재감이 사라졌고, 투과 화면은 뭉개진 노란빛 속에 워터마크가 흐릿했습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>패드가 지도 오른쪽으로 자연스럽게 살짝 비켜 서서 무선 베젤과 켜진 주황 LED가 종이 너머로 보입니다. 투과 전용 아트(x_im5_lit)는 실제 수제 한지처럼 섬유질과 체인 라인이 비치고, 앞면 먹선은 어두운 실루엣으로 선명해지며 얇은 조타륜 워터마크만 밝은 크림 화이트로 떠오릅니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-candle">
+    <h3>5. 양초 대기 위치, 손잡이 파지 정합, 공중 그림자와 물리 불꽃</h3>
+    <div class="pics"><figure class="o"><img src="img/r5_bef_rest.jpg" alt="이전: 잠금 배지(7일 뒤) 바로 위로 편향" loading="lazy"><figcaption>이전: 잠금 배지(7일 뒤) 바로 위로 편향</figcaption></figure>
+<figure class="o"><img src="img/r5_bef_grip.jpg" alt="이전(2배 확대): 손잡이 15px 빗나감, 그림자 없음" loading="lazy"><figcaption>이전(2배 확대): 손잡이 15px 빗나감, 그림자 없음</figcaption></figure>
+<figure class="n"><img src="img/r5_aft_rest.jpg" alt="수정 후: 중앙 슬롯 바로 위 대칭 대기" loading="lazy"><figcaption>수정 후: 중앙 슬롯 바로 위 대칭 대기</figcaption></figure>
+<figure class="n"><img src="img/r5_aft_grip1.jpg" alt="수정 후(좌 이동): 고리 정중앙 파지, 불꽃 우측 기울어짐" loading="lazy"><figcaption>수정 후(좌 이동): 고리 정중앙 파지, 불꽃 우측 기울어짐</figcaption></figure>
+<figure class="n"><img src="img/r5_aft_grip2.jpg" alt="수정 후(우 이동): 공중 그림자와 좌측 기울어짐" loading="lazy"><figcaption>수정 후(우 이동): 공중 그림자와 좌측 기울어짐</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>양초가 중앙 슬롯에서 나와 오른쪽 잠금 배지 바로 위로 이동했고, 들었을 때 손끝이 황동 고리에서 15px 이상 빗나가 있었습니다. 불꽃은 움직여도 굳어 있었고 양초 아래 그림자도 없었습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>양초가 중앙 슬롯 바로 위 대칭 위치에 서고, 픽셀 실측 좌표([0.78, 0.68])로 손끝이 황동 고리 정중앙을 쥡니다. 촛대(x_im5_candle_body)와 분리한 불꽃(x_im5_flame)이 드래그 속도의 반대 방향으로 기울어지며, 양피지 위에 촛대의 부유 그림자와 따뜻한 열기 광원이 함께 따라다닙니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-treasure_ink">
+    <h3>6. 보물 표시(10%): 레몬즙 세피아 질감과 실제 해로 지형</h3>
+    <div class="pics"><figure class="o"><img src="img/r6_bef_map.jpg" alt="이전: 주황 후광 번짐, 산맥 관통, 말린 귀퉁이 X" loading="lazy"><figcaption>이전: 주황 후광 번짐, 산맥 관통, 말린 귀퉁이 X</figcaption></figure>
+<figure class="o"><img src="img/r6_bef_x.jpg" alt="이전(2.5배 확대): 말려 올라간 종이 접힘에 겹친 X" loading="lazy"><figcaption>이전(2.5배 확대): 말려 올라간 종이 접힘에 겹친 X</figcaption></figure>
+<figure class="n"><img src="img/r6_aft_map.jpg" alt="수정 후: 섬과 바다괴물 우회 해로, 깔끔한 세피아" loading="lazy"><figcaption>수정 후: 섬과 바다괴물 우회 해로, 깔끔한 세피아</figcaption></figure>
+<figure class="n"><img src="img/r6_aft_x.jpg" alt="수정 후(2.5배 확대): 평평한 남동쪽 계곡의 선명한 X" loading="lazy"><figcaption>수정 후(2.5배 확대): 평평한 남동쪽 계곡의 선명한 X</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>기존 레몬즙 추출 마스크가 주변 노란 종이 픽셀을 머금어 네온 주황색 후광이 심하게 번졌습니다. 항로는 섬과 산맥을 직선으로 관통했고, 목적지 X는 말려 올라간 우하단 종이 귀퉁이 위에 겹쳐져 물리적으로 어색했습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>휘도 어두워짐 기반의 순수 세피아 잉크 추출(prep17_ink_map5.py)로 후광을 완전히 제거했습니다. 실제 바다 물길을 따라 중앙 섬과 바다괴물 사이를 돌아 평평한 남동쪽 만의 계곡에 닿도록 새로 그렸으며, X 표시가 말린 모서리에서 완전히 벗어나 선명하게 읽힙니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-trace_climax">
+    <h3>7. 따라 그리기 강조 방식과 클라이맥스 선명도</h3>
+    <div class="pics"><figure class="o"><img src="img/r7_bef_trace.jpg" alt="이전: 번진 주황 점선과 흐릿한 X 대비" loading="lazy"><figcaption>이전: 번진 주황 점선과 흐릿한 X 대비</figcaption></figure>
+<figure class="n"><img src="img/r7_aft_mid.jpg" alt="수정 후(따라가기 중): 지나온 점선만 짙게 강조" loading="lazy"><figcaption>수정 후(따라가기 중): 지나온 점선만 짙게 강조</figcaption></figure>
+<figure class="n"><img src="img/r7_aft_climax.jpg" alt="수정 후(클라이맥스): 잉크 아래 황금빛으로 X 부각" loading="lazy"><figcaption>수정 후(클라이맥스): 잉크 아래 황금빛으로 X 부각</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>따라가기 구간이 지나가도 뭉개진 주황색 자국만 짙어졌고, 덧칠 방식의 밝은 효과가 목적지 마크를 흐리게 만들 수 있었습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>지나온 경로에는 종이 뒤쪽으로 은은한 황금빛 백라이트를 깔고, 전용 마스크(tmask)로 실제 손그림 점선 픽셀만 짙은 에스프레소 세피아로 깊어지게 처리해 점선 하나하나가 그대로 살아 있습니다. 클라이맥스 광원도 잉크 아래층에 배치해 X 표시가 가장 또렷하게 돋보입니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-route_ink">
+    <h3>8. 비밀 항로(30%): 북쪽 해협 전용 해로와 항구 문양</h3>
+    <div class="pics"><figure class="o"><img src="img/r8_bef_route.jpg" alt="이전: 보물 지도를 중간에 잘라 산속에서 뚝 끊김" loading="lazy"><figcaption>이전: 보물 지도를 중간에 잘라 산속에서 뚝 끊김</figcaption></figure>
+<figure class="n"><img src="img/r8_aft_route.jpg" alt="수정 후: 북쪽 해협 전용 해로와 항해별, 작은 항구" loading="lazy"><figcaption>수정 후: 북쪽 해협 전용 해로와 항해별, 작은 항구</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>비밀 항로(30%)가 별도 경로가 아니라 보물 경로를 중간에서 잘라 쓴 형태라 목적지 없이 산속에서 뚝 끊어졌습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>중앙 섬 북쪽과 나침반 남쪽 사이 열린 해협을 통과해 동쪽 만의 숨은 포구에 닿는 전용 해로(x_im5_ink_r)를 새로 제작했습니다. 도착점에 8방 항해별과 작은 범선 항구 문양이 선명하게 드러납니다.</div>
+    </div>
+  </article>
+  <article class="row" id="row-note_ink">
+    <h3>9. 사랑 고백(60%): 열린 바다 위 깃펜 화살 하트</h3>
+    <div class="pics"><figure class="o"><img src="img/r9_bef_note.jpg" alt="이전: 번진 주황 하트가 바다괴물 꼬리와 해안 침범" loading="lazy"><figcaption>이전: 번진 주황 하트가 바다괴물 꼬리와 해안 침범</figcaption></figure>
+<figure class="n"><img src="img/r9_aft_note.jpg" alt="수정 후: 열린 바다 위 섬세한 깃펜 세피아 하트" loading="lazy"><figcaption>수정 후: 열린 바다 위 섬세한 깃펜 세피아 하트</figcaption></figure></div>
+    <div class="cmp">
+      <div class="w"><span class="h">이전 버전 (수정 전)</span>사랑 고백(60%) 하트가 두꺼운 주황색 에어브러시처럼 번지며 바다괴물 꼬리와 남쪽 해안선에 걸쳐 어색했습니다.</div>
+      <div class="n"><span class="h">최신 버전 (수정 후)</span>지도 중앙 우측의 탁 트인 바다 위에 깃펜으로 정교하게 그린 세피아 화살 관통 하트와 장식 곡선(x_im5_ink_n)을 배치했습니다. 모바일 가독성을 위해 중심 기준으로 1.32배 보정했고 따라 그리기 시 곡선 원형이 그대로 깊어집니다.</div>
+    </div>
+  </article>
+
+  <h2 id="art">신규 제작 및 정합 처리 리소스 (10종)</h2>
+  <p class="sub">기존 에셋의 어색함을 코드 땜질로 감추지 않고, 실제 재질과 상태 전환에 맞춘 전용 아트 10종을 새로 제작해 ECC 정합(오차 1px 미만) 및 휘도 기반 잉크 분리 파이프라인(prep17_ink_map5.py)으로 처리했습니다.</p>
+  <div class="artgrid"><div class="artcard"><img src="img/art_roll_flat.jpg" alt="곧게 펴진 두루마리" loading="lazy"><b>곧게 펴진 두루마리</b><code>x_im5_roll_flat</code><span>끈 풀림 직후 전환, 가로 폭 기존과 0px 일치</span></div>
+<div class="artcard"><img src="img/art_twine_tail.jpg" alt="풀린 S자 노끈" loading="lazy"><b>풀린 S자 노끈</b><code>x_im5_twine_tail</code><span>장력이 풀린 마끈, 좌측 여백 퇴장 전용</span></div>
+<div class="artcard"><img src="img/art_pad_off.jpg" alt="무선 라이트 패드 OFF" loading="lazy"><b>무선 라이트 패드 OFF</b><code>x_im5_pad_off</code><span>선반 대기 및 종료 상태, 전선 제거</span></div>
+<div class="artcard"><img src="img/art_pad_on.jpg" alt="무선 라이트 패드 ON" loading="lazy"><b>무선 라이트 패드 ON</b><code>x_im5_pad_on</code><span>OFF와 IoU 1.000, 가장자리 오차 0.0px</span></div>
+<div class="artcard"><img src="img/art_lit.jpg" alt="백라이트 투과 지도" loading="lazy"><b>백라이트 투과 지도</b><code>x_im5_lit</code><span>원본과 IoU 1.000, 한지 결 및 조타륜 워터마크</span></div>
+<div class="artcard"><img src="img/art_candle_body.jpg" alt="촛대 본체(불꽃 분리)" loading="lazy"><b>촛대 본체(불꽃 분리)</b><code>x_im5_candle_body</code><span>x_t_candle과 픽셀 동일, 불꽃 별도 제어</span></div>
+<div class="artcard"><img src="img/art_flame.jpg" alt="물리 반응 불꽃" loading="lazy"><b>물리 반응 불꽃</b><code>x_im5_flame</code><span>심지 기준점 [0.475, 0.365] 속도 연동 기울임</span></div>
+<div class="artcard"><img src="img/art_ink_t.jpg" alt="보물 표시 레몬 잉크" loading="lazy"><b>보물 표시 레몬 잉크</b><code>x_im5_ink_t</code><span>해로 우회 경로, 남동 계곡 X, 주황 후광 0</span></div>
+<div class="artcard"><img src="img/art_ink_r.jpg" alt="비밀 항로 레몬 잉크" loading="lazy"><b>비밀 항로 레몬 잉크</b><code>x_im5_ink_r</code><span>북쪽 해협 전용 해로, 항해별과 작은 항구</span></div>
+<div class="artcard"><img src="img/art_ink_n.jpg" alt="사랑 고백 레몬 잉크" loading="lazy"><b>사랑 고백 레몬 잉크</b><code>x_im5_ink_n</code><span>깃펜 화살 하트, 열린 바다 중앙 배치</span></div></div>
+
+  <h2 id="test">품질 게이트 및 실입력 검증 결과</h2>
+  <p class="sub">기계 게이트(M01~M26), 3종 전 결과 0.5초 프레임 캡처, 보물 루트 10fps 모션 검수, 그리고 실제 마우스 및 모바일 서툰 터치 입력 테스트(herohuman.mjs)로 끝까지 검증했습니다.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>빌드</th><th>결과</th><th>검증 방식</th><th>소요 시간</th><th>결과 판정</th><th>오류 및 UI 게이트</th></tr></thead>
+      <tbody><tr><td><b>수정 후 (hb_im5)</b></td><td>보물 표시 10%</td><td>자동 0.5초 + 10fps 모션 캡처</td><td>38.0초</td><td class="ok">성공 (×6, ₵2,340)</td><td class="ok">UI 게이트 0건, 오류 0건</td></tr>
+<tr><td><b>수정 후 (hb_im5)</b></td><td>비밀 항로 30%</td><td>자동 0.5초 캡처</td><td>34.3초</td><td class="ok">성공 (×2.5, ₵980)</td><td class="ok">UI 게이트 0건, 오류 0건</td></tr>
+<tr><td><b>수정 후 (hb_im5)</b></td><td>사랑 고백 60%</td><td>자동 0.5초 캡처</td><td>33.6초</td><td class="ok">성공 (×1.2, ₵470)</td><td class="ok">UI 게이트 0건, 오류 0건</td></tr>
+<tr><td><b>수정 후 (쇼케이스)</b></td><td>보물 표시 10%</td><td>모바일 390×844 실터치 + 서툰 입력(NOISE=1)</td><td>29.7초 (14비트)</td><td class="ok">성공 (×6, ₵2,340)</td><td class="ok">오류 0건</td></tr>
+<tr><td><b>수정 후 (쇼케이스)</b></td><td>보물 표시 10%</td><td>데스크톱 1280×900 실마우스 입력</td><td>30.5초 (14비트)</td><td class="ok">성공 (×6, ₵2,340)</td><td class="ok">오류 0건</td></tr>
+<tr><td><b>수정 전 (hb23)</b></td><td>보물 / 항로 / 고백 3종</td><td>자동 0.5초 대조 캡처 + 탭 전환 확인</td><td>37.9 / 34.9 / 33.8초</td><td class="ok">대조군 정상 로드</td><td class="ok">UI 게이트 0건, 오류 0건</td></tr></tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>기계 게이트 세부 지표 (gate_check.py)</b> 단계 4개 (매입 2, 판매 2), 꾹 누르기(hold) 0개, 전용 아트 14종 (기준 5종), 프레임 도형 호출 1회 (한도 8회), 덧칠 틴트 및 필터 0건, 사운드 호출 19회, 연출 FX 호출 28회, 동사 다양성 1.0, M01~M26 전체 통과.
+  </div>
+</div></main>
+
+<script>
+(() => {
+  const fr = document.getElementById('frame');
+  const msg = document.getElementById('labm');
+  const tabA = document.getElementById('tab-after');
+  const tabB = document.getElementById('tab-before');
+  const rolls = [...document.querySelectorAll('.roll')];
+  let ver = 'after';
+  let roll = 'treasure';
+  let ready = false;
+  let pendingAuto = false;
+
+  const pickRoll = () => {
+    if (roll !== 'random') return roll;
+    const r = Math.random();
+    return r < 0.1 ? 'treasure' : r < 0.4 ? 'route' : 'note';
+  };
+  const rollName = r => r === 'treasure' ? '보물 표시 (×6)' : r === 'route' ? '비밀 항로 (×2.5)' : '사랑 고백 (×1.2)';
+  const verName = () => ver === 'after' ? '수정 후 (최신)' : '수정 전 (기존)';
+
+  function sendPlay(auto) {
+    const actual = pickRoll();
+    if (!ready) { pendingAuto = !!auto; return; }
+    msg.textContent = verName() + ' 실행 중: ' + rollName(actual) + (auto ? ' (자동 시연)' : '');
+    fr.contentWindow.postMessage({ hq: 'ink_map', roll: actual, auto: !!auto }, '*');
+  }
+
+  function loadVer(nextVer) {
+    ver = nextVer;
+    tabA.setAttribute('aria-selected', String(ver === 'after'));
+    tabB.setAttribute('aria-selected', String(ver === 'before'));
+    ready = false;
+    pendingAuto = false;
+    const actual = pickRoll();
+    msg.textContent = verName() + ' 불러오는 중...';
+    fr.src = (ver === 'after' ? 'play_after.html' : 'play_before.html') + '#ink_map:' + actual;
+  }
+
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.hqready) {
+      ready = true;
+      if (pendingAuto) {
+        const a = pendingAuto;
+        pendingAuto = false;
+        sendPlay(a);
+      } else {
+        msg.textContent = verName() + ' 준비 완료: ' + rollName(roll === 'random' ? 'treasure' : roll);
+      }
+    } else if (m.hqdone) {
+      const mult = m.res && m.res.mult ? '×' + m.res.mult : '';
+      msg.textContent = verName() + ' 완료 (' + rollName(m.roll) + (mult ? ', ' + mult : '') + ')';
+    }
+  });
+
+  tabA.addEventListener('click', () => { if (ver !== 'after') loadVer('after'); });
+  tabB.addEventListener('click', () => { if (ver !== 'before') loadVer('before'); });
+  rolls.forEach(btn => btn.addEventListener('click', () => {
+    roll = btn.dataset.roll;
+    rolls.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    sendPlay(false);
+  }));
+  document.getElementById('again').addEventListener('click', () => sendPlay(false));
+  document.getElementById('auto').addEventListener('click', () => sendPlay(true));
+})();
+</script>
+</body>
+</html>
