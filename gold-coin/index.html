@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>금화 (gold_coin) 전후 비교 쇼케이스</title>
+<style>
+  :root {
+    --bg: #0f2422;
+    --panel: #163330;
+    --border: #2a5550;
+    --text: #f5efe2;
+    --muted: #b7c8c4;
+    --gold: #f0c24b;
+    --bef: #c86452;
+    --aft: #4fb884;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 12px;
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; color: var(--gold); }
+  .sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tabs button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tabs button.active {
+    background: var(--gold);
+    color: #1a1206;
+    border-color: var(--gold);
+  }
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 48px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    background: rgba(240, 194, 75, 0.16);
+    color: var(--gold);
+    border: 1px solid rgba(240, 194, 75, 0.45);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .card h2 { margin: 0; font-size: 18px; }
+  .desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  figure {
+    margin: 0;
+    background: #0a1817;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  figcaption.lbl {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  figcaption.bef { background: rgba(200, 100, 82, 0.22); color: #ffb3a6; }
+  figcaption.aft { background: rgba(79, 184, 132, 0.22); color: #a7f0cb; }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .play-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .play-bar button {
+    background: #1d423e;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .play-bar button.sel {
+    background: var(--gold);
+    color: #1a1206;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: repeat(2, 390px);
+    gap: 20px;
+    justify-content: center;
+  }
+  @media (max-width: 840px) {
+    .frames { grid-template-columns: 390px; }
+  }
+  .phone {
+    background: #091413;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+  }
+  .phone-title {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  iframe {
+    width: 370px;
+    height: 760px;
+    border: 0;
+    border-radius: 12px;
+    background: #0b2624;
+    display: block;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>금화 (gold_coin) 전후 비교 쇼케이스</h1>
+  <p class="sub">실물 24K 금화 주조 질감, 옆면 톱니 및 도금 벗겨짐 단면, 은제 핑 코인 타격, 해머드 에나멜 자석 상단 아치 파지 개선 (기존 인게임 UI 그대로 유지)</p>
+  <div class="meta">
+    기술 점검: node --check OK, 빌드 OK (hb_G5), 0.5초 캡처 3종(real, iron, tung) 오류 없음 (ui gate none, errors none), gate_check: gold_coin PASS 3 6/4 -
+  </div>
+  <div class="tabs">
+    <button class="active" onclick="showTab('cmp', this)">전후 확대 비교 (6장면)</button>
+    <button onclick="showTab('play', this)">직접 플레이 비교 (Before / After)</button>
+  </div>
+</header>
+<main>
+  <div id="tab-cmp" class="panel active">
+    
+        <section class="card" id="r1">
+          <div class="card-head">
+            <span class="tag">R1</span>
+            <h2>앞면 24K 금화 양각과 도구 선반 정렬</h2>
+          </div>
+          <p class="desc">광택 플라스틱 질감의 기존 금화(x_gc3_front)와 상단 나무 테두리를 넘던 도구 아이콘에서 방사형 주조 광택과 구슬 테두리 24K 금화(x_gc4_front), rk18 선반 내부 안착으로 교체했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r1_bef_front_rack.jpg" alt="앞면 24K 금화 양각과 도구 선반 정렬 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r1_aft_front_rack.jpg" alt="앞면 24K 금화 양각과 도구 선반 정렬 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+        <section class="card" id="r2">
+          <div class="card-head">
+            <span class="tag">R2</span>
+            <h2>진품 옆면 톱니 밀착과 광택 반사</h2>
+          </div>
+          <p class="desc">앞면과 옆면 사이에 어두운 틈이 벌어지던 기존 뒤집기(x_gc2_edge)에서 3px 겹침 보정과 상단 광택 스윕이 들어간 정밀 가공 24K 옆면(x_gc4_edge)으로 개선했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r2_bef_edge_real.jpg" alt="진품 옆면 톱니 밀착과 광택 반사 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r2_aft_edge_real.jpg" alt="진품 옆면 톱니 밀착과 광택 반사 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+        <section class="card" id="r3">
+          <div class="card-head">
+            <span class="tag">R3</span>
+            <h2>도금 가짜 옆면 벗겨짐과 쇳속 단면</h2>
+          </div>
+          <p class="desc">단순 회색 줄무늬였던 기존 가짜 옆면(x_gc2_edge_f)에서 톱니 능선을 따라 얇은 금도금이 벗겨져 거친 회색 강철 속살이 드러나는 실물 단면(x_gc4_edge_f)으로 교체했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r3_bef_edge_fake.jpg" alt="도금 가짜 옆면 벗겨짐과 쇳속 단면 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r3_aft_edge_fake.jpg" alt="도금 가짜 옆면 벗겨짐과 쇳속 단면 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+        <section class="card" id="r4">
+          <div class="card-head">
+            <span class="tag">R4</span>
+            <h2>은제 핑 코인 타격과 뒷면 음각 광택</h2>
+          </div>
+          <p class="desc">평면 은색 스티커 같던 기존 핑 코인(x_t_striker)과 뒷면(x_gc_back)에서 브러시드 순은 별 타격 코인(x_gc4_striker)과 월계수 24K 뒷면(x_gc4_back), 0px 테두리 타격 반동과 불꽃 스파크로 개선했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r4_bef_ping.jpg" alt="은제 핑 코인 타격과 뒷면 음각 광택 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r4_aft_ping.jpg" alt="은제 핑 코인 타격과 뒷면 음각 광택 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+        <section class="card" id="r5">
+          <div class="card-head">
+            <span class="tag">R5</span>
+            <h2>자석 상단 아치 파지와 금화 위 부유 그림자</h2>
+          </div>
+          <p class="desc">자석 극 아래 허공을 짚던 손가락 위치와 그림자 없음에서 해머드 에나멜 주물 자석(x_gc4_magnet)의 붉은 상단 아치 정중앙 파지와 금화 표면에 드리우는 3D 부유 그림자로 개선했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r5_bef_mag_hover.jpg" alt="자석 상단 아치 파지와 금화 위 부유 그림자 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r5_aft_mag_hover.jpg" alt="자석 상단 아치 파지와 금화 위 부유 그림자 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+        <section class="card" id="r6">
+          <div class="card-head">
+            <span class="tag">R6</span>
+            <h2>철심 가짜 자석 흡착과 극 끝 밀착</h2>
+          </div>
+          <p class="desc">철심 금화가 붙을 때 손가락이 금화 한가운데를 가리던 상태에서 손가락은 붉은 아치를 쥔 채 두 스테인리스 자극 끝에 철심 금화가 빈틈없이 착 달라붙고 스파크가 튀도록 개선했습니다.</p>
+          <div class="grid2">
+            <figure>
+              <figcaption class="lbl bef">개선 전 (Before)</figcaption>
+              <img src="img/r6_bef_mag_stick.jpg" alt="철심 가짜 자석 흡착과 극 끝 밀착 개선 전" loading="lazy">
+            </figure>
+            <figure>
+              <figcaption class="lbl aft">개선 후 (After)</figcaption>
+              <img src="img/r6_aft_mag_stick.jpg" alt="철심 가짜 자석 흡착과 극 끝 밀착 개선 후" loading="lazy">
+            </figure>
+          </div>
+        </section>
+        
+  </div>
+  <div id="tab-play" class="panel">
+    <div class="play-bar">
+      <span>결과 선택:</span>
+      <button class="sel" onclick="setRoll('real', this)">진품 (real)</button>
+      <button onclick="setRoll('iron', this)">철심 도금 가짜 (iron)</button>
+      <button onclick="setRoll('tung', this)">텅스텐 가짜 (tung)</button>
+    </div>
+    <div class="frames">
+      <div class="phone">
+        <div class="phone-title" style="color:#ffb3a6;">개선 전 (Before)</div>
+        <iframe id="if-bef" src=""></iframe>
+      </div>
+      <div class="phone">
+        <div class="phone-title" style="color:#a7f0cb;">개선 후 (After)</div>
+        <iframe id="if-aft" src=""></iframe>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  let curRoll = 'real';
+  let loaded = false;
+  function loadFrames() {
+    const q = '?alt=hero&item=gold_coin&roll=' + curRoll;
+    document.getElementById('if-bef').src = 'play_before.html' + q;
+    document.getElementById('if-aft').src = 'play_after.html' + q;
+    loaded = true;
+  }
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'play' && !loaded) loadFrames();
+  }
+  function setRoll(roll, btn) {
+    curRoll = roll;
+    document.querySelectorAll('.play-bar button').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    loadFrames();
+  }
+</script>
+</body>
+</html>
